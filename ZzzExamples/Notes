@@ -1,0 +1,128 @@
+How to run a testng.xml from cmd line
+
+#create a method under src/test/java convert it into testng.xml
+#Add sure fire plugin and set the configuraton in pom.xml
+#go to cmd prompt cd "path of project"
+#mvn test -DsuiteXmlFile=testng.xml
+
+mvn clean -- cleans the target directory, ensuring a clean slate for the build. 
+mvn install -- Runs through the entire build lifecycle including Compile, test, package,
+               Install the artifact to the local repository 
+mvn build -- used to build an application, but not used directly
+
+mvn test -- tests are executed                
+         
+         
+
+2. How to run a Single @Test method without using testng.xml?
+
+#Ensure u have the depepndency of testng in your pom.xml
+#go to cmd prompt cd "path of project"
+#use the command in cmd line mvn test -Dtest=ClassName#testMethodName test
+
+
+3.what is verbose?
+In TestNG, the verbose parameter is used to control the level of logging or output detail during test execution. 
+It allows you to adjust the amount of information displayed in the console when running tests, making it easier to debug and analyze test results.
+
+Use in real-time: Can be very useful while executing tests in different environments(development, staging, or production). 
+
+can be added in two ways
+#in testng.xml as an attribute near suite like this --> <suite name="Suite" verbose="0">
+#through cnd line---> mvn test -Dtestng.verbose=2
+
+Note- The range of verbose value is 0 to 10
+0: Minimal output (only essential test execution information like test pass/fail status).
+1: Default output (shows test start and end details).
+2-5: Provides additional details, like test names, execution times, and more details about failed tests.
+6-10: Detailed output with more information such as logs, data providers, and other internal details. The higher the number, the more detailed the logs.
+
+
+
+
+Q&A:    4.How to re-run the failed test cases?
+1stway->(Manual)  Go to test-output folder, there you can find testng-failed.xml
+                  Open, rightclick and run as test suite.
+          
+2ndway->(Automatic) Note->As we know all the methods in TestNG's are runned through runner.
+                    Create a test method in a new class
+                    In the method create a new instance for TestNG
+                    Create a new ArrayList and add the path of testng-failed.xml bu using the add() method
+                    Then use the instance.setTestSuites() and add the List in that
+                    Then use the run() method.
+                    
+                    #now you can just run it by right clicking, run as testng test(Manual way)
+                    ##Or you can add the class by creating a new test in the testng.xml(Automatically)
+Example:
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Suite" verbose="10">
+	<test thread-count="5" name="Test">
+		<classes>
+			<class name="pack1.t1"></class>
+			<class name="pack3.t3"></class>
+		</classes>
+	</test> <!-- Test -->
+	<test name="Failed-Tests">
+		<classes>
+			<class name="FailedTests.FailedTestsCases"></class>
+		</classes>
+	</test>
+</suite> <!-- Suite -->
+             
+
+3rdway(Using IRetryAnalyzer listener) 
+(Manual)--> Create a new class and implement IRetryAnalyzer listener
+            Then override it and execute a simple logic in it like how much time u want to retry it like that.
+ Ex: 
+    int count=0;
+	int limit=3;
+	@Override
+	public boolean retry(ITestResult result) {
+
+		if(count<limit) 
+		{
+			count++;
+			return true;
+		}
+
+		else 
+		{
+		return false; 
+		}
+	}           
+            
+    ##Then mention it above the test method like a attribute, for which u want to retry when it fails.
+    Ex: 
+                         packagename.classname.class
+	@Test(retryAnalyzer=FailedTests.failedtestlistenerexample.class)
+	public void test() 
+	{
+		Assert.assertEquals(false, true);
+	}                 
+                    
+////Note- U can't go and mention in all the test methods that u create, when u have 100s of test methods.
+////      So it's better to automate it, see the 4th way for that///////////////////////////////////////////////////////
+
+
+ 
+4thway(Automate)
+To automate u need IAnnotationTransformer listener, and IRetryAnalyzer listener implemented class
+         
+ ##So the first step is, u have to create a class and implement IRetryAnalyazer and overrdie the method.
+   Like we did in the 3rdway
+   
+ ##but we don't want to mention it above methods manually, we are trying to automate that, so don't need to do that
+ 
+ ##Now create a another class and implement IAnnotationTransformer listsner and override it. 
+ 
+ ##inside that mention the class name which implements IRetryAnalyzer in annotation.setRetryAnalyzer(IRetryAnalyzerimplemented-classname.class);
+ 
+ ##Then mention it in the Testng.xml using Listeners and listener tag. 
+         
+
+
+ 
+ 
+                                   
+               

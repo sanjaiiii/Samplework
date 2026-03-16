@@ -1,0 +1,64 @@
+How to create a profile for testng.xml in maven using pom.xml?
+
+##First create a testng.xml file
+##then in pom.xml file add the profile and configure it
+like this 
+add like this after dependency
+<profiles>
+	 <profile>
+		 <id>SmokeProfileExample</id>
+		 <build>
+			 <plugins>
+				<plugin>
+			 <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-surefire-plugin</artifactId>
+    <version>3.5.1</version>
+    <configuration>
+		<suiteXmlFiles>
+			<suiteXmlFile>Smoke.xml</suiteXmlFile>
+		</suiteXmlFiles>
+	</configuration>
+			 </plugin>
+			 </plugins>
+		 </build>
+	 </profile>
+ </profiles>
+  
+
+##Then rightclick, run configurations, click maven build, rightclick, new configuration 
+in the name field add id name which u mentioned in pom.xml
+in the Goals field add "clean test -Dsurefire.suiteXmlFiles= name of the.xml file u mentioned in pom.xml"
+Apply it
+Run it
+
+
+To run it in cmd line, first 
+cd "path of project"
+mvn -PSmokeProfileExample test
+///Note mvn -P(profileid) test///  
+
+
+Why are we creating testNG-suites and Maven profiles? 
+
+#TestNG Suites: A suite is a collection of related test cases or classes that are grouped together to achieve a common goal, such as testing a 
+specific functionality. By grouping related test cases, you can easily run all tests related to regression, sanity, 
+or any specific functionality in one go. This is useful when you need to repeatedly execute the same set of tests.
+
+#Maven Profiles: Creating Maven profiles is especially beneficial when integrating with CI/CD tools like Jenkins. 
+You can define different profiles for regression, smoke, and sanity testing, allowing Jenkins to trigger each profile 
+at the appropriate stage of the pipeline. This improves efficiency by saving time and effort during the testing process.
+
+#As a functional tester, I create profiles and test suites, run them locally via Eclipse or the command line, 
+and ensure they work as expected before handing them over for CI/CD pipeline integration.
+
+
+
+Why are we using Surefire-plugin?
+Surefire Plugin: The Surefire plugin acts as an intermediary between Maven and TestNG, enabling you to run Maven projects from the command line. 
+It also integrates seamlessly with CI/CD tools like Jenkins, making it essential for running tests in an automated environment.
+
+When you have Maven profiles set up for different testing stages, such as regression, smoke, or sanity, Surefire simplifies the execution 
+of these specific tests at various stages in the pipeline. It’s particularly useful for ensuring test consistency and generating reports, 
+whether running tests locally or in CI/CD.
+
+  
