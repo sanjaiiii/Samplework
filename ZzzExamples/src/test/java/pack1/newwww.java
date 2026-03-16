@@ -11,7 +11,7 @@ newwww.Print();
 	
 	public static void Print() 
 	{
-		System.out.println("karthick");
+		System.out.println("SANJAY");
 	}
 
 }
